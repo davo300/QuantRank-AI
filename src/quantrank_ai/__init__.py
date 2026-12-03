@@ -1,0 +1,1 @@
+"""QuantRank AI research package."""

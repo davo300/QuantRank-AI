@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: quantrank
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: quantrank_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U quantrank -d quantrank_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and development tools
+        run: python -m pip install ".[dev,explain]"
+      - name: Lint
+        run: python -m ruff check .
+      - name: Check formatting
+        run: python -m ruff format --check .
+      - name: Test installed package
+        env:
+          QUANTRANK_TEST_DATABASE_URL: postgresql://quantrank:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/quantrank_test
+        run: python -m pytest
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Build dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stage synthetic research artifacts
+        run: |
+          python -m pip install ".[explain]"
+          python examples/dashboard_demo.py artifacts/api
+      - name: Start local container
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Smoke-test the containerized workflow
+        run: python scripts/smoke_dashboard.py http://127.0.0.1:8000
+      - name: Inspect the service when checks fail
+        if: failure()
+        run: docker compose logs api
+      - name: Stop local container
+        if: always()
+        run: docker compose down

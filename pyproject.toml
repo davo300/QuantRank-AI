@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantrank-ai"
+version = "0.1.0"
+description = "Foundation for quantitative financial research and historical portfolio simulation."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.2.10,<4",
+    "scikit-learn>=1.8,<2",
+    "threadpoolctl>=3.2,<4",
+    "cvxpy>=1.8,<2",
+    "numpy>=2,<3",
+    "fastapi>=0.115,<1",
+    "pydantic>=2.10,<3",
+    "uvicorn>=0.34,<1",
+    "httpx>=0.28,<1",
+]
+
+[project.scripts]
+quantrank-data = "quantrank_ai.data.cli:main"
+quantrank-features = "quantrank_ai.features.cli:main"
+quantrank-rank = "quantrank_ai.ranking.cli:main"
+quantrank-allocate = "quantrank_ai.portfolio.cli:main"
+quantrank-backtest = "quantrank_ai.backtest.cli:main"
+quantrank-assist = "quantrank_ai.assistant.cli:main"
+quantrank-news = "quantrank_ai.news.cli:main"
+quantrank-sentiment-ablation = "quantrank_ai.news.ablation:main"
+
+[project.optional-dependencies]
+explain = ["shap>=0.49,<1"]
+nlp = ["torch>=2.6,<3", "transformers>=4.50,<5"]
+xgboost = ["xgboost>=3.2,<4"]
+dev = ["pytest>=8.4,<10", "ruff>=0.13,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["quantrank_ai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib --strict-config --strict-markers"
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

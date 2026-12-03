@@ -1,0 +1,34 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+
+# Virtual environments and Python artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches and coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local datasets and generated research outputs
+/data/
+/artifacts/
+/mlruns/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+
+# Dashboard dependencies
+node_modules/

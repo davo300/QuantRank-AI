@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:${QUANTRANK_PORT:-8000}:8000"
+    volumes:
+      - "${QUANTRANK_ARTIFACT_ROOT:-./artifacts/api}:/opt/quantrank/artifacts:ro"
+    environment:
+      QUANTRANK_OLLAMA_MODEL: "${QUANTRANK_OLLAMA_MODEL:-}"
+      QUANTRANK_OLLAMA_URL: http://127.0.0.1:11434
+
+  ollama:
+    profiles: [assistant]
+    image: ollama/ollama
+    network_mode: service:api
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  ollama-models:
